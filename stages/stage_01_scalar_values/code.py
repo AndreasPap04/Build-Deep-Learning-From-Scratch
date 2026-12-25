@@ -40,9 +40,13 @@ class Value:
         Set ``self.data`` (float), ``self.grad = 0.0``, ``self._prev = set(_children)``,
         ``self._op = _op``, and a no-op ``self._backward = lambda: None``.
         """
-        # TODO: set self.data (float), self.grad (0.0), self._prev (set of _children),
-        # self._op, and self._backward (no-op lambda)
-        raise NotImplementedError
+
+        self.data = float(data) if isinstance(data,int) else data
+        self.grad = 0
+        self._prev = set(_children)
+        self._backward = lambda: None
+        self._op = _op
+        
 
     def _make(self, data, _children, _op):
         """Build a result node of THIS class: ``type(self)(data, _children, _op)``.
@@ -50,65 +54,62 @@ class Value:
         Using ``type(self)`` (not ``Value``) means a subclass's operators return the
         subclass, so the whole graph is uniform and later stages need no op rewrites.
         """
-        # TODO: return type(self)(data, _children, _op)
-        raise NotImplementedError
+        return type(self)(data, _children, _op)
 
     def __repr__(self):
-        """Return 'Value(data=<x>)'."""
-        # TODO
-        raise NotImplementedError
+        return f"Value(data={self.data})"
 
     def __add__(self, other):
         """self + other; record (self, other) and op '+'. Wrap a number operand."""
-        # TODO: coerce other to Value; return self._make(self.data + other.data,
-        # (self, other), "+")
-        raise NotImplementedError
+        other = other if isinstance(other,Value) else Value(other)
+        out = self._make(self.data + other.data, _children = (self,other), _op = '+')
+        return out
 
     def __mul__(self, other):
         """self * other; record (self, other) and op '*'. Wrap a number operand."""
-        # TODO: coerce other to Value; return self._make(self.data * other.data,
-        # (self, other), "*")
-        raise NotImplementedError
+        other = other if isinstance(other,Value) else Value(other)
+        out = self._make(self.data * other.data, _children = (self,other), _op = '*')
+        return out
 
     def __pow__(self, exponent):
         """self ** exponent (int/float, not Value); record (self,) and op f'**{exponent}'."""
-        # TODO: assert exponent is int/float; return self._make(self.data ** exponent,
-        # (self,), f"**{exponent}")
-        raise NotImplementedError
+        out = self._make(self.data**exponent, _children = (self,), _op = f"**{exponent}")
+        return out
 
     def __neg__(self):
         """Return -self (as self * -1)."""
-        # TODO
-        raise NotImplementedError
+        out = self.__mul__(Value(-1))
+        return out
 
     def __sub__(self, other):
         """Return self - other (as self + (-other))."""
-        # TODO
-        raise NotImplementedError
+        other = other if isinstance(other,Value) else Value(other)
+        out = self._make(self.data + (- other.data), (self,other), _op = '-')
+        return out
 
     def __truediv__(self, other):
         """Return self / other (as self * other ** -1)."""
-        # TODO
-        raise NotImplementedError
+        out = self*other**(-1)
+        return out        
 
     # reflected operators: enable `2 * a`, `1 + a`, `3 - a`, `6 / a`
 
     def __radd__(self, other):
         """Return other + self."""
-        # TODO
-        raise NotImplementedError
+        out = self + other
+        return out
 
     def __rmul__(self, other):
         """Return other * self."""
-        # TODO
-        raise NotImplementedError
+        out = self * other
+        return out
 
     def __rsub__(self, other):
         """Return other - self (as other + (-self))."""
-        # TODO
-        raise NotImplementedError
+        out = (- self) + other
+        return out
 
     def __rtruediv__(self, other):
         """Return other / self (as other * self ** -1)."""
-        # TODO
-        raise NotImplementedError
+        out = (self**(-1))*other
+        return out

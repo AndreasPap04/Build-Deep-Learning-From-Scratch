@@ -16,6 +16,7 @@ expect (e.g. d/da (a*b) = b). From stage 05 on, this same central-difference
 recipe becomes the gradient check against your analytic `.backward()`.
 """
 
+import importlib
 import importlib.util
 import os
 
