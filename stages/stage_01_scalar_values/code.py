@@ -61,13 +61,13 @@ class Value:
 
     def __add__(self, other):
         """self + other; record (self, other) and op '+'. Wrap a number operand."""
-        other = other if isinstance(other,Value) else Value(other)
+        other = other if isinstance(other, type(self)) else type(self)(other)
         out = self._make(self.data + other.data, _children = (self,other), _op = '+')
         return out
 
     def __mul__(self, other):
         """self * other; record (self, other) and op '*'. Wrap a number operand."""
-        other = other if isinstance(other,Value) else Value(other)
+        other = other if isinstance(other, type(self)) else type(self)(other)
         out = self._make(self.data * other.data, _children = (self,other), _op = '*')
         return out
 
